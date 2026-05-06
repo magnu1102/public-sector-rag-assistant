@@ -43,6 +43,9 @@ services:
       #   docker compose exec backend python /scripts/ingest.py /data/sample
       - ./scripts:/scripts:ro
       - ./data:/data:ro
+      # eval/ is mounted read-write so run_eval.py can drop results-*.json:
+      #   docker compose exec backend python /scripts/run_eval.py
+      - ./eval:/eval
     depends_on:
       db:
         condition: service_healthy
