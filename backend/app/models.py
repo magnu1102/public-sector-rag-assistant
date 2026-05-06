@@ -34,7 +34,7 @@ class Document(Base):
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
 
-    chunks: Mapped[list["Chunk"]] = relationship(
+    chunks: Mapped[list[Chunk]] = relationship(
         "Chunk", back_populates="document", cascade="all, delete-orphan"
     )
 
