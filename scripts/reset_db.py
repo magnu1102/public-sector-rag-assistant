@@ -14,8 +14,14 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT / "backend"))
+# Importable both from the repo root (../backend) and from inside the
+# docker-compose backend container (/app). See scripts/ingest.py for context.
+for candidate in (
+    Path(__file__).resolve().parent.parent / "backend",
+    Path("/app"),
+):
+    if candidate.exists() and str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
 
 from sqlalchemy import text  # noqa: E402
 

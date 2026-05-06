@@ -12,9 +12,18 @@ import logging
 import sys
 from pathlib import Path
 
-# Allow `python scripts/ingest.py ...` from the repo root.
-REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT / "backend"))
+# Make the backend `app` package importable in two contexts:
+#   1. Native run from repo root: `python scripts/ingest.py data/sample`
+#      -> add ../backend relative to this file.
+#   2. Inside the docker-compose backend container, where /app is the
+#      backend root and PYTHONPATH already includes it. Both paths are
+#      added defensively; whichever exists first wins.
+for candidate in (
+    Path(__file__).resolve().parent.parent / "backend",
+    Path("/app"),
+):
+    if candidate.exists() and str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
 
 from app.ingestion.pipeline import ingest_dir  # noqa: E402
 

@@ -1,5 +1,5 @@
-# Phase 0: only the database is wired up. The `backend` service is added in
-# Phase 2 once the FastAPI app and Dockerfile exist.
+# Local-dev stack: Postgres+pgvector and the FastAPI backend.
+# The frontend runs locally with `npm run dev` (see docs/architecture.md).
 
 services:
   db:
@@ -18,6 +18,34 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rag-backend
+    env_file:
+      - .env
+    # Override DATABASE_URL host so the backend reaches Postgres over the
+    # compose network even if the user's .env points at localhost.
+    environment:
+      DATABASE_URL: postgresql+asyncpg://rag:rag@db:5432/rag
+      # Make the backend `app` package importable from anywhere in the
+      # container (notably from /scripts, which sits outside /app).
+      PYTHONPATH: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind-mount source for hot reload. Deps live in the system Python
+      # inside the image, so this mount can't shadow them.
+      - ./backend:/app
+      # Make the CLI scripts and sample data available inside the container:
+      #   docker compose exec backend python /scripts/ingest.py /data/sample
+      - ./scripts:/scripts:ro
+      - ./data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
