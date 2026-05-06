@@ -10,6 +10,17 @@ import SourceCard from "../components/SourceCard";
 const CITATION_RE = /\[(\d+)\]/g;
 
 /**
+ * Demonstration prompts. Mix of in-corpus (should answer with citations)
+ * and out-of-corpus (should refuse) — both paths are part of the demo.
+ */
+const EXAMPLES: ReadonlyArray<{ label: string; question: string; kind: "answer" | "refuse" }> = [
+  { label: "Foreldrepenger — vilkår", question: "Hva er vilkårene for å få foreldrepenger?", kind: "answer" },
+  { label: "Innsynsrett", question: "Hva er hovedregelen i offentleglova om innsyn?", kind: "answer" },
+  { label: "Sammenhengende tjenester", question: "Hva mener regjeringen med sammenhengende tjenester?", kind: "answer" },
+  { label: "Out of corpus (NOK→USD)", question: "What is the exchange rate of NOK to USD today?", kind: "refuse" },
+];
+
+/**
  * Render an answer string, replacing every `[n]` marker with a CitationLink
  * that scrolls to the matching source card. Plain text segments are kept
  * verbatim, including newlines (the wrapping <p> uses whitespace-pre-wrap).
@@ -85,6 +96,26 @@ export default function AskPage() {
           Answers come only from retrieved excerpts. The system will say so
           when it doesn&rsquo;t have enough source support.
         </p>
+
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <span className="text-xs text-slate-400">Try:</span>
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex.question}
+              type="button"
+              onClick={() => setQuestion(ex.question)}
+              disabled={mutation.isPending}
+              className={`rounded-full border px-2.5 py-1 text-xs transition-colors disabled:opacity-50 ${
+                ex.kind === "refuse"
+                  ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+              }`}
+              title={ex.question}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
       </form>
 
       {mutation.isError && (
@@ -109,6 +140,16 @@ export default function AskPage() {
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-900">
               {renderAnswer(result.answer, result.sources.length)}
             </p>
+            {result.refused && result.sources.length > 0 && (
+              <p className="mt-3 text-xs text-amber-700">
+                The corpus was searched but no chunk scored high enough — top
+                similarity was{" "}
+                <span className="font-mono font-semibold">
+                  {result.sources[0]!.score.toFixed(3)}
+                </span>
+                . The retrieved chunks are listed below for transparency.
+              </p>
+            )}
           </div>
 
           {result.sources.length > 0 && (
