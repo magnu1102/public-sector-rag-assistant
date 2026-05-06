@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Highlight pulse used by CitationLink when scrolling to a source card. */
+@keyframes citation-pulse {
+  0%   { background-color: rgb(254 240 138 / 0.6); }
+  100% { background-color: transparent; }
+}
+
+.citation-flash {
+  animation: citation-pulse 1.6s ease-out 1;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
