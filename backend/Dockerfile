@@ -28,6 +28,7 @@ RUN uv pip install --system --no-cache \
         "openai>=1.40" \
         "httpx>=0.27" \
         "python-frontmatter>=1.1" \
+        "pypdf>=4.3" \
         "tiktoken>=0.7"
 
 # Bake the source into the image. `docker-compose.yml` bind-mounts ./backend

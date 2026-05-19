@@ -29,7 +29,8 @@ def _format_excerpt(idx: int, chunk: RetrievedChunk) -> str:
     """Render a single numbered excerpt with a compact header line."""
     org = chunk.organization or "unknown source"
     section = f", section: {chunk.section}" if chunk.section else ""
-    header = f"[{idx}] {chunk.document_title} — {org}{section}"
+    page = f", page: {chunk.page}" if chunk.page is not None else ""
+    header = f"[{idx}] {chunk.document_title} — {org}{section}{page}"
     return f"{header}\n{chunk.content.strip()}"
 
 

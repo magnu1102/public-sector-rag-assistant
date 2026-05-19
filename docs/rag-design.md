@@ -7,17 +7,22 @@ inventing facts.
 ## Chunking
 
 - **Input format:** Markdown with optional YAML front-matter for metadata
-  (`title`, `source_url`, `organization`, `doc_type`, `language`).
+  (`title`, `source_url`, `organization`, `doc_type`, `language`), plus
+  text-native PDFs via `pypdf`.
 - **Strategy:** heading-aware splitting first (`#`, `##`, `###`), then a
   sliding window of ~800 tokens with ~100 tokens of overlap inside each
   section that exceeds the window. Small sections stay whole.
-- **Per-chunk metadata:** `document_id`, `chunk_index`, `section`
-  (nearest heading path), `content_hash` (SHA-256 of content; used as the
-  idempotency key on re-ingest).
+- **Per-chunk metadata:** `document_id`, `chunk_index`, optional
+  `section` (nearest Markdown heading path), optional `page` for PDFs,
+  `content_hash` (SHA-256 of content; used as the idempotency key on
+  re-ingest).
 - **Why heading-aware first:** preserves semantic boundaries — a chunk
   almost always represents a coherent section of a document, which improves
   both retrieval relevance and the readability of the source cards in the
   UI.
+- **PDF handling:** extracted PDF text is chunked page-by-page so source
+  cards can display page metadata. Scanned/image-only PDFs are skipped
+  unless OCR is added later.
 
 ## Retrieval
 
@@ -27,7 +32,7 @@ inventing facts.
 - **Index:** pgvector `ivfflat` with `vector_cosine_ops`.
 - **Query:** embed the user's question, run cosine top-k (default `TOP_K=5`).
 - **Returned shape:** for each chunk: similarity score, chunk text,
-  document title, organization, source URL, section.
+  document title, organization, source URL, section, and page when known.
 - **Filters (later):** the schema is set up to support filtering by
   `organization` or `doc_type`. Not exposed in the MVP API.
 

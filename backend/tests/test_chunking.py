@@ -1,7 +1,7 @@
 """Pure tests for chunking — no API, no DB."""
 from __future__ import annotations
 
-from app.ingestion.chunking import chunk_markdown
+from app.ingestion.chunking import chunk_markdown, chunk_pdf_pages
 
 
 def test_short_doc_yields_one_chunk_per_section() -> None:
@@ -52,3 +52,11 @@ def test_long_section_is_windowed() -> None:
 def test_empty_doc_yields_no_chunks() -> None:
     assert chunk_markdown("") == []
     assert chunk_markdown("   \n\n  ") == []
+
+
+def test_pdf_page_chunking_preserves_page_metadata() -> None:
+    chunks = chunk_pdf_pages([(2, "First page body."), (4, "Second page body.")])
+
+    assert [c.chunk_index for c in chunks] == [0, 1]
+    assert [c.section for c in chunks] == [None, None]
+    assert [c.page for c in chunks] == [2, 4]

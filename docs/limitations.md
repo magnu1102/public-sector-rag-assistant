@@ -7,9 +7,10 @@ and what could come next.
 
 ## Current limitations
 
-- **Markdown only.** No PDF, DOCX, or HTML ingestion. PDFs in particular
-  are non-trivial (layout, tables, OCR) and would distract from the core
-  RAG story.
+- **Text-native PDFs only.** Markdown is still the preferred source
+  format. PDF support extracts ordinary page text via `pypdf`; it does
+  not handle scanned/image-only PDFs, OCR, layout-rich tables, or sidecar
+  metadata.
 - **Pure vector retrieval.** No BM25 hybrid, no reranker. Quality on
   short queries against legal-style Norwegian text is best-effort.
 - **Single embedding model.** `text-embedding-3-small` handles Norwegian
@@ -47,7 +48,7 @@ and what could come next.
 
 ## Realistic next steps (in roughly this order)
 
-1. PDF ingestion (`pypdf` for text-native PDFs; `docling` for layout-rich).
+1. OCR/layout-rich PDF ingestion (`docling` or OCR for scanned files).
 2. Hybrid retrieval — Postgres `tsvector` BM25 union with vector top-k.
 3. Cross-encoder reranker on the union set.
 4. Streaming `/ask` responses + a richer "Why this answer?" UI.

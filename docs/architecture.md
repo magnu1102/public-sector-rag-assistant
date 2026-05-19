@@ -18,8 +18,9 @@ an afterthought.
                   scripts/ingest.py
                          │
         ┌────────────────┴────────────────┐
-        │ 1. Load + parse front-matter    │
-        │ 2. Chunk (heading-aware, ~800t) │
+        │ 1. Load MD front-matter or PDF  │
+        │    metadata/page text           │
+        │ 2. Chunk (heading/page-aware)   │
         │ 3. Embed (OpenAI)               │
         │ 4. Upsert (idempotent by hash)  │
         └────────────────┬────────────────┘
@@ -60,8 +61,8 @@ an afterthought.
 - **Database (pgvector)** — `documents` and `chunks` tables. `chunks.embedding
   vector(1536)`; ivfflat cosine index.
 - **Ingestion (CLI)** — `scripts/ingest.py` walks a directory, calls
-  `app.ingestion.pipeline.ingest_dir()`. Idempotent via SHA-256 of chunk
-  content.
+  `app.ingestion.pipeline.ingest_dir()`, and supports `.md` plus
+  text-native `.pdf` files. Idempotent via SHA-256 of chunk content.
 - **Frontend (Vite + React + TS)** — Ask page and Documents page. Citations
   in the answer link to the corresponding source card.
 
@@ -82,7 +83,7 @@ an afterthought.
 
 - AuthN/AuthZ, multi-tenancy, rate limiting.
 - Streaming responses.
-- PDF / DOCX / HTML ingestion (Markdown only).
+- Scanned/OCR PDF, DOCX, and HTML ingestion.
 - Reranking, hybrid BM25+vector search.
 - Agentic tool use, multi-turn chat history.
 

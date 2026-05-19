@@ -14,8 +14,9 @@ the corpus does not support an answer.
 
 ## What it does
 
-- Ingests open Norwegian public-sector Markdown documents into a pgvector
-  index (heading-aware chunking, idempotent by chunk hash).
+- Ingests open Norwegian public-sector Markdown and text-native PDF
+  documents into a pgvector index (heading/page-aware chunking,
+  idempotent by chunk hash).
 - Retrieves the top-k most relevant chunks for a user question via cosine
   similarity.
 - Generates an answer **grounded only in the retrieved excerpts**, with
@@ -43,7 +44,7 @@ the corpus does not support an answer.
 backend/    FastAPI app, ingestion pipeline, retrieval, generation
 frontend/   Vite + React + TS UI (Ask page, Documents page)
 data/
-  sample/   Small, safely-redistributable sample documents (committed)
+  sample/   Small, safely-redistributable Markdown samples (committed)
   raw/      Larger / personal corpora (gitignored)
 docs/       Architecture, RAG design, data sources, evaluation, limitations
 scripts/    ingest.py, reset_db.py, run_eval.py
@@ -61,6 +62,10 @@ cd frontend && npm install && npm run dev
 
 The backend listens on `http://localhost:8000`; the Vite dev server on
 `http://localhost:5173`.
+
+`scripts/ingest.py` accepts a directory, a single `.md` file, or a
+single text-native `.pdf` file. Scanned/image-only PDFs are intentionally
+out of scope unless OCR is added later.
 
 ### Useful commands
 

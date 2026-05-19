@@ -27,6 +27,7 @@ class RetrievedChunk(BaseModel):
     organization: str | None = None
     source_url: str | None = None
     section: str | None = None
+    page: int | None = None
     chunk_index: int
     score: float = Field(..., description="Cosine similarity in [0, 1].")
     content: str

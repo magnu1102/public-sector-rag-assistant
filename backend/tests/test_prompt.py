@@ -8,7 +8,13 @@ from app.generation.prompt import REFUSAL_TEXT, build_user_message
 from app.schemas import RetrievedChunk
 
 
-def _chunk(idx: int, title: str, content: str, section: str | None = None) -> RetrievedChunk:
+def _chunk(
+    idx: int,
+    title: str,
+    content: str,
+    section: str | None = None,
+    page: int | None = None,
+) -> RetrievedChunk:
     return RetrievedChunk(
         chunk_id=uuid.uuid4(),
         document_id=uuid.uuid4(),
@@ -16,6 +22,7 @@ def _chunk(idx: int, title: str, content: str, section: str | None = None) -> Re
         organization="Test Org",
         source_url="https://example.test/x",
         section=section,
+        page=page,
         chunk_index=idx,
         score=0.9,
         content=content,
@@ -33,6 +40,13 @@ def test_user_message_numbers_excerpts_and_includes_question() -> None:
     assert "section: Intro" in msg
     assert "What is in the docs?" in msg
     assert REFUSAL_TEXT in msg  # repeated as a reminder
+
+
+def test_user_message_includes_page_when_available() -> None:
+    chunk = _chunk(0, "PDF Doc", "Excerpt body.", page=4)
+    msg = build_user_message("Where?", [chunk])
+
+    assert "page: 4" in msg
 
 
 def test_user_message_handles_empty_chunks() -> None:

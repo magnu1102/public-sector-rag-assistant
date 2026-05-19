@@ -32,6 +32,7 @@ export default function SourceCard({ n, chunk, cited }: Props) {
           <p className="mt-0.5 text-xs text-slate-500">
             {chunk.organization ?? "unknown source"}
             {chunk.section ? ` · ${chunk.section}` : null}
+            {chunk.page ? ` · page ${chunk.page}` : null}
           </p>
         </div>
         <div className="shrink-0 text-right text-xs text-slate-500">

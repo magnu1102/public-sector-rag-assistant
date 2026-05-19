@@ -16,8 +16,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import SessionLocal
-from app.ingestion.chunking import chunk_markdown
-from app.ingestion.loader import LoadedDocument, iter_markdown_files, load_markdown_file
+from app.ingestion.chunking import chunk_markdown, chunk_pdf_pages
+from app.ingestion.loader import LoadedDocument, iter_document_files, load_file
 from app.models import Chunk, Document
 from app.providers.embeddings import embed_texts
 
@@ -61,8 +61,8 @@ async def _upsert_document(session: AsyncSession, doc: LoadedDocument) -> Docume
 
 
 async def ingest_file(session: AsyncSession, path: Path, stats: IngestStats) -> None:
-    doc = load_markdown_file(path)
-    chunks = chunk_markdown(doc.body)
+    doc = load_file(path)
+    chunks = chunk_pdf_pages(doc.pages) if doc.pages else chunk_markdown(doc.body)
     if not chunks:
         log.warning("No chunks produced for %s — skipping", path)
         stats.documents_skipped += 1
@@ -94,11 +94,13 @@ async def ingest_file(session: AsyncSession, path: Path, stats: IngestStats) -> 
                 document_id=record.id,
                 chunk_index=c.chunk_index,
                 section=c.section,
+                page=c.page,
                 content=c.content,
                 content_hash=c.content_hash,
                 embedding=vec,
             )
         )
+        existing_hashes.add(c.content_hash)
         new_chunks += 1
     stats.chunks_created += new_chunks
     stats.documents_processed += 1
@@ -111,10 +113,10 @@ async def ingest_file(session: AsyncSession, path: Path, stats: IngestStats) -> 
 
 
 async def ingest_dir(root: Path) -> IngestStats:
-    files = iter_markdown_files(root)
+    files = iter_document_files(root)
     stats = IngestStats()
     if not files:
-        log.warning("No Markdown files found under %s", root)
+        log.warning("No Markdown or PDF files found under %s", root)
         return stats
     async with SessionLocal() as session:
         for path in files:

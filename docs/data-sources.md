@@ -1,9 +1,10 @@
 # Data sources
 
 The MVP corpus is small, hand-picked, and Norwegian — drawn from open
-public-sector publications. Sample documents live in
-[`data/sample/`](../data/sample/) and are committed to the repo. Larger or
-personal corpora go in `data/raw/`, which is gitignored.
+public-sector publications. Sample Markdown documents live in
+[`data/sample/`](../data/sample/) and are committed to the repo. Larger
+or personal corpora, including text-native PDFs, go in `data/raw/`,
+which is gitignored.
 
 ## Sample set (committed)
 
@@ -38,9 +39,11 @@ of source texts — anyone wanting the authoritative version should follow
 
 ## Adding your own documents
 
-1. Drop Markdown files into `data/raw/` (gitignored) or extend
-   `data/sample/`.
-2. Add the YAML front-matter block above.
+1. Drop Markdown or text-native PDF files into `data/raw/` (gitignored),
+   or extend `data/sample/` with small redistributable Markdown samples.
+2. For Markdown, add the YAML front-matter block above. For PDFs, the
+   loader uses embedded PDF title/author metadata when available and
+   otherwise falls back to the filename.
 3. Run `python scripts/ingest.py data/raw` (or `data/sample`).
 4. Re-running on the same files is a no-op — chunks are deduplicated by
    content hash.

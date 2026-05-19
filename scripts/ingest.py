@@ -1,8 +1,9 @@
-"""CLI: ingest a directory (or single file) of Markdown documents.
+"""CLI: ingest a directory (or single file) of Markdown or PDF documents.
 
 Usage (from inside the backend container or a venv with backend deps):
     python scripts/ingest.py data/sample
     python scripts/ingest.py data/raw/some-file.md
+    python scripts/ingest.py data/raw/some-file.pdf
 """
 from __future__ import annotations
 
@@ -47,8 +48,8 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)-5s %(name)s | %(message)s",
     )
-    parser = argparse.ArgumentParser(description="Ingest Markdown documents into the RAG index.")
-    parser.add_argument("path", type=Path, help="Directory or .md file")
+    parser = argparse.ArgumentParser(description="Ingest Markdown/PDF documents into the RAG index.")
+    parser.add_argument("path", type=Path, help="Directory, .md file, or .pdf file")
     args = parser.parse_args()
     sys.exit(asyncio.run(_main(args.path)))
 

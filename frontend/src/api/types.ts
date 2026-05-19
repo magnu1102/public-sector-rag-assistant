@@ -18,6 +18,7 @@ export interface RetrievedChunk {
   organization: string | null;
   source_url: string | null;
   section: string | null;
+  page: number | null;
   chunk_index: number;
   score: number; // cosine similarity in [0, 1]
   content: string;

@@ -31,6 +31,7 @@ _encoding = tiktoken.get_encoding("cl100k_base")
 class ChunkRecord:
     chunk_index: int
     section: str | None
+    page: int | None
     content: str
     content_hash: str
 
@@ -108,6 +109,34 @@ def chunk_markdown(
                 ChunkRecord(
                     chunk_index=idx,
                     section=section,
+                    page=None,
+                    content=piece,
+                    content_hash=_hash(piece),
+                )
+            )
+            idx += 1
+    return out
+
+
+def chunk_pdf_pages(
+    pages: list[tuple[int, str]],
+    *,
+    target_tokens: int = DEFAULT_TARGET_TOKENS,
+    overlap_tokens: int = DEFAULT_OVERLAP_TOKENS,
+) -> list[ChunkRecord]:
+    """Split extracted PDF page text while preserving 1-based page numbers."""
+    out: list[ChunkRecord] = []
+    idx = 0
+    for page_number, text in pages:
+        body = text.strip()
+        if not body:
+            continue
+        for piece in _window(body, target_tokens, overlap_tokens):
+            out.append(
+                ChunkRecord(
+                    chunk_index=idx,
+                    section=None,
+                    page=page_number,
                     content=piece,
                     content_hash=_hash(piece),
                 )
